@@ -98,11 +98,11 @@ def check_evidence(line: str, where: str, root: Path, near: Path):
         if src.name.endswith(".webfetch.md"):
             warnings.append(f"{where}: quotes {src.name}, a model's rendering of the page, not its text – fine only when nothing else covers the claim")
         text = text_of(src)
-        part = re.sub(r"»\s*…\s*«", "…", part)  # «a» … «b» is one quote in two fragments
-        if "«" in QUOTE.sub("", part):
+        if "«" in QUOTE.sub("", part) or not all(norm(q) for q in QUOTE.findall(part)):  # before fragments are joined
             errors.append(f"{where}: a quote is empty or has no closing » – write «exact text»")
+        part = re.sub(r"»\s*…\s*«", "…", part)  # «a» … «b» is one quote in two fragments
         for q in QUOTE.findall(part):
-            frags = [norm(f) for f in q.split("…") if f.strip()]
+            frags = [f for f in map(norm, q.split("…")) if f]
             pos = text.find(frags[0]) if frags else -1
             while pos >= 0 and not all_near(text, frags, pos):
                 pos = text.find(frags[0], pos + 1)
