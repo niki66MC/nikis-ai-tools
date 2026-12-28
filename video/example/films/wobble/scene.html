@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body { margin: 0 } canvas { display: block }</style>
+<canvas width="1080" height="1920"></canvas>
+<script type="module">
+import { captions } from '/kit/page/captions.js'
+import { caption, ease, key, land, load, pick, spokeAngle, wall, wheelFront, wheelSide } from '/example/styles/bench/look.js'
+
+const c = document.querySelector('canvas').getContext('2d')
+const marks = await (await fetch('marks.json')).json(), at = Object.fromEntries(marks.lines.map(l => [l.id, l])), words = captions(marks.lines)
+const X = 504, Y = 960, R = 440, TURN = .9                       // the wheel, and how many seconds one turn takes
+const PLUCKED = [18, 19, 0, 1], LOOSE = PLUCKED[2]               // the four spokes at the top, left to right
+const plucks = PLUCKED.map((spoke, i) => ({ spoke, t: at.listen.start + .3 + i * .6 }))
+plucks.push({ spoke: LOOSE, t: at.turn.start + .95, tight: true })  // plucked once more after the repair
+
+/** A tight spoke shivers and stops; a loose one flops slowly. */
+const swing = t => spoke => plucks.filter(p => p.spoke === spoke && t >= p.t).reduce((sum, p) => {
+  const age = t - p.t, loose = spoke === LOOSE && !p.tight
+  return sum + (loose ? 30 * Math.exp(-age * 4) * Math.cos(age * 22) : 13 * Math.exp(-age * 7) * Math.cos(age * 95))
+}, 0)
+const spokePoint = (i, k) => [X + R * k * Math.cos(spokeAngle(i)), Y + R * k * Math.sin(spokeAngle(i))]
+
+/** The tyre touches the pad once in every turn, at .42, 1.32, 2.22 s: the same moments as the rub in film.json. */
+function front(t, bent) {
+  const phase = ((t - .42) / TURN + .5) % 1 - .5, bump = bent * Math.exp(-((phase / .16) ** 2))
+  wheelFront(c, { turns: t / TURN * .5, out: 25 * bump - 6 * bent, rub: bump })
+}
+function side(t) {
+  const listening = t < at.answer.start - .1
+  const found = ease((t - at.answer.start) / .15) * (1 - ease((t - at.turn.start - .6) / .15))
+  wheelSide(c, { x: X, y: Y, r: R, pluck: swing(t), loose: LOOSE, found })
+  if (listening && t > at.listen.start - .3) { // the pick goes from spoke to spoke and dips at each
+    const k = plucks.findLastIndex(p => t >= p.t && !p.tight), a = plucks[Math.max(0, k)], b = plucks[Math.min(3, k + 1)]
+    const go = k < 0 ? 0 : ease((t - a.t - .12) / .4), [ax, ay] = spokePoint(a.spoke, .62), [bx, by] = spokePoint(b.spoke, .62)
+    const near = Math.min(...plucks.slice(0, 4).map(p => Math.abs(t - p.t))), lift = 46 * ease(near / .16)
+    const arrive = land((t - at.listen.start + .3) / .35)
+    pick(c, ax + (bx - ax) * go, ay + (by - ay) * go - lift - 500 * (1 - arrive), .2)
+  }
+  if (t > at.fix.start - .2) {
+    const [x, y] = spokePoint(LOOSE, .895), come = land((t - at.fix.start + .2) / .35), leave = ease((t - at.turn.start - .6) / .25)
+    key(c, x + 700 * (1 - come) + 700 * leave, y, 1.05 + .9 * ease((t - at.turn.start) / .15) + .9 * ease((t - at.turn.start - .35) / .15))
+  }
+}
+window.renderAt = t => {
+  wall(c)
+  if (t < at.ask.start - .08) front(t, 1)
+  else if (t < at.proof.start - .08) side(t)
+  else front(t, 0)
+  caption(c, words(t))
+}
+window.ready = load()
+</script>

@@ -1,0 +1,11 @@
+# What the kit makes. The sources of a film are film.json, scene.html and your own recordings.
+**/films/*/*.mp4
+**/films/*/voice.wav
+**/films/*/mix.wav
+**/films/*/marks.json
+**/films/*/captions.srt
+**/films/*/sheet.jpg
+**/films/*/look.jpg
+**/films/*/report.txt
+# Other people's videos and what you keep about them stay on your computer.
+/watch/

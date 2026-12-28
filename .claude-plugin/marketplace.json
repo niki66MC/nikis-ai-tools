@@ -1,0 +1,14 @@
+{
+  "name": "nikis-ai-tools",
+  "description": "11 skills for building software with Claude Code or Codex",
+  "owner": {
+    "name": "niki66MC"
+  },
+  "plugins": [
+    {
+      "name": "friends",
+      "source": "./",
+      "description": "11 skills for building software with Claude Code or Codex"
+    }
+  ]
+}

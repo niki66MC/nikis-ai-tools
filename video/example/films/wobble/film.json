@@ -1,0 +1,29 @@
+{
+  "voice": "am_michael",
+  "lead": 0.15,
+  "gap": 0.2,
+  "tail": 0,
+  "lines": [
+    { "id": "hook", "say": "This wheel hits the brake once every turn." },
+    { "id": "ask", "say": "One spoke is loose. Which one?", "gap": 0 },
+    { "id": "listen", "hold": 3 },
+    { "id": "answer", "say": "The third.", "gap": 0.45 },
+    { "id": "why", "say": "The others ring. That one thuds." },
+    { "id": "fix", "say": "Tighten it,", "gap": 0 },
+    { "id": "turn", "hold": 1.5 },
+    { "id": "proof", "say": "and the wheel runs straight.", "gap": 0 },
+    { "id": "end", "hold": 1.1 }
+  ],
+  "sfx": [
+    { "at": 0.42, "file": "/example/sounds/rub.ogg", "db": -11, "pitch": 0.55 },
+    { "at": 1.32, "file": "/example/sounds/rub.ogg", "db": -11, "pitch": 0.55 },
+    { "at": 2.22, "file": "/example/sounds/rub.ogg", "db": -11, "pitch": 0.55 },
+    { "at": "listen.start+0.3", "file": "/example/sounds/pluck.ogg", "db": -5, "pitch": 1.5 },
+    { "at": "listen.start+0.9", "file": "/example/sounds/pluck.ogg", "db": -5, "pitch": 1.42 },
+    { "at": "listen.start+1.5", "file": "/example/sounds/thud.ogg", "db": 2 },
+    { "at": "listen.start+2.1", "file": "/example/sounds/pluck.ogg", "db": -5, "pitch": 1.5 },
+    { "at": "turn.start+0.05", "file": "/example/sounds/click.ogg", "db": -2 },
+    { "at": "turn.start+0.4", "file": "/example/sounds/click.ogg", "db": -2 },
+    { "at": "turn.start+0.95", "file": "/example/sounds/pluck.ogg", "db": -7, "pitch": 1.42 }
+  ]
+}
